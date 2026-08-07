@@ -37,7 +37,9 @@ module.exports = withPlausibleProxy({
     ],
   },
   experimental: {
-    webpackBuildWorker: true,
+    // The diagnostic build uses Next.js' memory debugger, which is not
+    // compatible with the webpack build worker.
+    webpackBuildWorker: false,
     webpackMemoryOptimizations: true,
     optimizePackageImports: [
       "@dub/email",
