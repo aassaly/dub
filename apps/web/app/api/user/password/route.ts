@@ -1,6 +1,7 @@
 import { DubApiError } from "@/lib/api/errors";
 import { parseRequestBody } from "@/lib/api/utils";
 import { withSession } from "@/lib/auth";
+import { oidcOnly } from "@/lib/auth/oidc-provider";
 import { hashPassword, validatePassword } from "@/lib/auth/password";
 import { prisma } from "@/lib/prisma";
 import { updatePasswordSchema } from "@/lib/zod/schemas/auth";
@@ -11,6 +12,13 @@ import { NextResponse } from "next/server";
 
 // PATCH /api/user/password - updates the user's password
 export const PATCH = withSession(async ({ req, session }) => {
+  if (oidcOnly) {
+    throw new DubApiError({
+      code: "forbidden",
+      message: "Password authentication is disabled.",
+    });
+  }
+
   const { currentPassword, newPassword } = updatePasswordSchema.parse(
     await parseRequestBody(req),
   );

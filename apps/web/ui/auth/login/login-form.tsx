@@ -16,6 +16,7 @@ import { AuthMethodsSeparator } from "../auth-methods-separator";
 import { EmailSignIn } from "./email-sign-in";
 import { GitHubButton } from "./github-button";
 import { GoogleButton } from "./google-button";
+import { OidcButton } from "./oidc-button";
 import { SSOSignIn } from "./sso-sign-in";
 
 export const authMethods = [
@@ -24,6 +25,7 @@ export const authMethods = [
   "email",
   "saml",
   "password",
+  "oidc",
 ] as const;
 
 export type AuthMethod = (typeof authMethods)[number];
@@ -72,7 +74,7 @@ export const LoginFormContext = createContext<{
 });
 
 export default function LoginForm({
-  methods = [...authMethods],
+  methods = authMethods.filter((method) => method !== "oidc"),
   next,
 }: {
   methods?: AuthMethod[];
@@ -93,7 +95,9 @@ export default function LoginForm({
   );
 
   const [authMethod, setAuthMethod] = useState<AuthMethod | undefined>(
-    authMethods.find((m) => m === lastUsedAuthMethodLive) ?? "email",
+    authMethods.find(
+      (method) => method === lastUsedAuthMethodLive && methods.includes(method),
+    ) ?? methods[0],
   );
 
   useEffect(() => {
@@ -114,6 +118,10 @@ export default function LoginForm({
     component: ComponentType;
     props?: Record<string, unknown>;
   }[] = [
+    {
+      method: "oidc",
+      component: OidcButton,
+    },
     {
       method: "google",
       component: GoogleButton,

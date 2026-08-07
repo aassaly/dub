@@ -1,6 +1,7 @@
 import { DubApiError } from "@/lib/api/errors";
 import { withSession } from "@/lib/auth";
 import { PASSWORD_RESET_TOKEN_EXPIRY } from "@/lib/auth/constants";
+import { oidcOnly } from "@/lib/auth/oidc-provider";
 import { prisma } from "@/lib/prisma";
 import { sendEmail } from "@dub/email";
 import ResetPasswordLink from "@dub/email/templates/reset-password-link";
@@ -9,6 +10,13 @@ import { NextResponse } from "next/server";
 
 // POST /api/user/set-password - set account password (for users who signed up with a OAuth provider)
 export const POST = withSession(async ({ session }) => {
+  if (oidcOnly) {
+    throw new DubApiError({
+      code: "forbidden",
+      message: "Password authentication is disabled.",
+    });
+  }
+
   const user = await prisma.user.findFirst({
     where: {
       id: session.user.id,

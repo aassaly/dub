@@ -31,11 +31,15 @@ import {
   exceededLoginAttemptsThreshold,
   incrementLoginAttempts,
 } from "./lock-account";
+import { oidcOnly, oidcProvider } from "./oidc-provider";
 import { validatePassword } from "./password";
 import { SSO_LOGIN_PROGRAMS } from "./sso-login-programs";
 import { trackDubLead } from "./track-dub-lead";
 
 const VERCEL_DEPLOYMENT = !!process.env.VERCEL_URL;
+
+const enforceProviderPolicy = (providers: NextAuthOptions["providers"]) =>
+  oidcOnly ? providers.filter((provider) => provider.id === "oidc") : providers;
 
 const CustomPrismaAdapter = (p: PrismaClient) => {
   return {
@@ -94,7 +98,8 @@ const CustomPrismaAdapter = (p: PrismaClient) => {
 };
 
 export const authOptions: NextAuthOptions = {
-  providers: [
+  providers: enforceProviderPolicy([
+    ...(oidcProvider ? [oidcProvider] : []),
     EmailProvider({
       async sendVerificationRequest({ identifier, url }) {
         await assertRateLimit({
@@ -371,7 +376,7 @@ export const authOptions: NextAuthOptions = {
         };
       },
     })),
-  ],
+  ]),
   // @ts-ignore
   adapter: CustomPrismaAdapter(prisma),
   session: { strategy: "jwt" },
@@ -394,6 +399,18 @@ export const authOptions: NextAuthOptions = {
   },
   callbacks: {
     signIn: async ({ user, account, profile }) => {
+      if (oidcOnly && account?.provider !== "oidc") {
+        return false;
+      }
+
+      if (
+        account?.provider === "oidc" &&
+        (profile as { email_verified?: unknown } | undefined)
+          ?.email_verified !== true
+      ) {
+        return false;
+      }
+
       if (!user.email || (await isBlacklistedEmail(user.email))) {
         return false;
       }

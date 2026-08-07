@@ -8,6 +8,7 @@ import ResetPasswordLink from "@dub/email/templates/reset-password-link";
 import { randomBytes } from "crypto";
 import { flattenValidationErrors } from "next-safe-action";
 import { PASSWORD_RESET_TOKEN_EXPIRY } from "../auth/constants";
+import { oidcOnly } from "../auth/oidc-provider";
 import { requestPasswordResetSchema } from "../zod/schemas/auth";
 import { throwIfAuthenticated } from "./auth/throw-if-authenticated";
 import { actionClient } from "./safe-action";
@@ -20,6 +21,10 @@ export const requestPasswordResetAction = actionClient
   })
   .use(throwIfAuthenticated)
   .action(async ({ parsedInput }) => {
+    if (oidcOnly) {
+      return { ok: true };
+    }
+
     const { email } = parsedInput;
 
     await assertRateLimit({

@@ -7,6 +7,7 @@ import { flattenValidationErrors } from "next-safe-action";
 import * as z from "zod/v4";
 import { createId } from "../api/create-id";
 import { shouldApplyRateLimit } from "../api/environment";
+import { oidcOnly } from "../auth/oidc-provider";
 import { hashPassword } from "../auth/password";
 import { signUpSchema } from "../zod/schemas/auth";
 import { throwIfAuthenticated } from "./auth/throw-if-authenticated";
@@ -27,6 +28,10 @@ export const createUserAccountAction = actionClient
   })
   .use(throwIfAuthenticated)
   .action(async ({ parsedInput }) => {
+    if (oidcOnly) {
+      throw new Error("Password registration is disabled.");
+    }
+
     const { email, password, code } = parsedInput;
 
     const signupAttemptKey = `signup:attempts:${email}`;
