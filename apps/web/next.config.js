@@ -37,6 +37,8 @@ module.exports = withPlausibleProxy({
     ],
   },
   experimental: {
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
     optimizePackageImports: [
       "@dub/email",
       "@dub/ui",
