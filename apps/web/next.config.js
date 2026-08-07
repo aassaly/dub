@@ -37,6 +37,14 @@ module.exports = withPlausibleProxy({
     ],
   },
   experimental: {
+    // Keep webpack work isolated from the main build process and reduce its
+    // peak memory use on constrained Vercel builders.
+    webpackBuildWorker: true,
+    webpackMemoryOptimizations: true,
+    // The diagnostic build consistently stalled after JavaScript telemetry
+    // stopped, which points at synchronous SWC server-code minification.
+    // Disable only that optimization while preserving normal type checking.
+    serverMinification: false,
     optimizePackageImports: [
       "@dub/email",
       "@dub/ui",
