@@ -4,7 +4,7 @@
   "license": "AGPL-3.0-or-later",
   "scripts": {
     "dev": "pnpm prisma:generate && concurrently --kill-others \"next dev --turbopack --port 8888\"",
-    "build": "pnpm prisma:generate && next build",
+    "build": "node scripts/verify-self-host-env.mjs && pnpm prisma:generate && next build --debug --experimental-debug-memory-usage",
     "lint": "next lint",
     "start": "next start",
     "script": "tsx ./scripts/run.ts",
