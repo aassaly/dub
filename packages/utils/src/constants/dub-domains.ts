@@ -1,6 +1,6 @@
 import { DUB_WORKSPACE_ID, SHORT_DOMAIN } from "./main";
 
-export const DUB_DOMAINS = [
+const DUB_MANAGED_DOMAINS = [
   {
     id: "clce1z7ch00j0rbstbjufva4j",
     slug: SHORT_DOMAIN,
@@ -132,6 +132,10 @@ export const DUB_DOMAINS = [
     projectId: DUB_WORKSPACE_ID,
   },
 ];
+
+export const DUB_DOMAINS = process.env.NEXT_PUBLIC_APP_SHORT_DOMAIN
+  ? DUB_MANAGED_DOMAINS.slice(0, 1)
+  : DUB_MANAGED_DOMAINS;
 
 export const DUB_DOMAINS_ARRAY = DUB_DOMAINS.map((domain) => domain.slug);
 

@@ -1,22 +1,30 @@
-export const SHORT_DOMAIN = "dub.sh";
+const CONFIGURED_APP_HOSTNAME = process.env.NEXT_PUBLIC_APP_DOMAIN;
+const CONFIGURED_SHORT_DOMAIN = process.env.NEXT_PUBLIC_APP_SHORT_DOMAIN;
+const SELF_HOSTED = Boolean(CONFIGURED_APP_HOSTNAME);
+
+export const SHORT_DOMAIN = CONFIGURED_SHORT_DOMAIN || "dub.sh";
 
 export const APP_HOSTNAMES = new Set([
   "app.dub.co",
   "preview.dub.co",
   "localhost:8888",
   "localhost",
+  ...(CONFIGURED_APP_HOSTNAME ? [CONFIGURED_APP_HOSTNAME] : []),
+  ...(process.env.VERCEL_URL ? [process.env.VERCEL_URL] : []),
 ]);
 
 export const APP_DOMAIN =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://app.dub.co"
+    ? `https://${CONFIGURED_APP_HOSTNAME || "app.dub.co"}`
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
-      ? "https://preview.dub.co"
+      ? process.env.VERCEL_URL
+        ? `https://${process.env.VERCEL_URL}`
+        : `https://${CONFIGURED_APP_HOSTNAME || "preview.dub.co"}`
       : "http://localhost:8888";
 
 export const APP_DOMAIN_WITH_NGROK =
   process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
-    ? "https://app.dub.co"
+    ? `https://${CONFIGURED_APP_HOSTNAME || "app.dub.co"}`
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
       ? process.env.VERCEL_URL
         ? `https://${process.env.VERCEL_URL}`
@@ -31,8 +39,9 @@ export const API_HOSTNAMES = new Set([
   "api.localhost",
 ]);
 
-export const API_DOMAIN =
-  process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
+export const API_DOMAIN = SELF_HOSTED
+  ? APP_DOMAIN_WITH_NGROK
+  : process.env.NEXT_PUBLIC_VERCEL_ENV === "production"
     ? "https://api.dub.co"
     : process.env.NEXT_PUBLIC_VERCEL_ENV === "preview"
       ? "https://api-staging.dub.co"
