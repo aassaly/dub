@@ -21,3 +21,4 @@ SQL >
         id = {{ String(id) }}
         AND workspace_id = {{ String(workspaceId) }}
     LIMIT 1
+TOKEN "dub_tinybird_token" READ

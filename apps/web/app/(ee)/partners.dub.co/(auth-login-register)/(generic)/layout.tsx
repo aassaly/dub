@@ -41,6 +41,10 @@ export async function generateMetadata(props: {
 }
 
 export async function generateStaticParams() {
+  if (process.env.SKIP_PARTNER_PROGRAM_STATIC_PARAMS === "true") {
+    return [];
+  }
+
   const programs = await getProgramSlugs();
 
   return programs.map((program) => ({

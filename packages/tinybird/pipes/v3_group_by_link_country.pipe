@@ -23,4 +23,5 @@ SQL >
             link_id ASC,
             clicks DESC
 
+TOKEN "dub_tinybird_token" READ
 

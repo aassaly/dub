@@ -21,4 +21,5 @@ SQL >
         {% if defined(eventName) %} AND event_name = {{ eventName }} {% end %}
     ORDER BY timestamp DESC
 
+TOKEN "dub_tinybird_token" READ
 

@@ -23,6 +23,10 @@ module.exports = withPlausibleProxy({
   scriptPath: "/_proxy/plausible/script.js",
   apiPath: "/_proxy/plausible/event",
 })({
+  // Produce a provider-independent Node.js release. The deployment copies the
+  // standalone server together with public/ and .next/static, then runs it
+  // behind the OVH Nginx reverse proxy.
+  output: "standalone",
   reactStrictMode: false,
   transpilePackages: [
     "prettier",
@@ -37,6 +41,10 @@ module.exports = withPlausibleProxy({
     ],
   },
   experimental: {
+    // The self-hosted server runs behind Nginx, which overwrites Host and
+    // X-Forwarded-Host before proxying. Trust that sanitized host so absolute
+    // middleware redirects use the public origin instead of localhost:PORT.
+    trustHostHeader: true,
     optimizePackageImports: [
       "@dub/email",
       "@dub/ui",

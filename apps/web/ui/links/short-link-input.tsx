@@ -438,7 +438,7 @@ function DefaultDomainPrompt({
   const urlDomain = getDomainWithoutWWW(url);
   const apexDomain = getApexDomain(url);
   const hostnameFor = DUB_DOMAINS.find((domain) => {
-    if (domain?.allowedHostnames) {
+    if (domain?.allowedHostnames?.length) {
       return (
         (urlDomain && domain.allowedHostnames.includes(urlDomain)) ||
         domain.allowedHostnames.includes(apexDomain)
