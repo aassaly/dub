@@ -41,6 +41,10 @@ module.exports = withPlausibleProxy({
     ],
   },
   experimental: {
+    // The self-hosted server runs behind Nginx, which overwrites Host and
+    // X-Forwarded-Host before proxying. Trust that sanitized host so absolute
+    // middleware redirects use the public origin instead of localhost:PORT.
+    trustHostHeader: true,
     optimizePackageImports: [
       "@dub/email",
       "@dub/ui",
