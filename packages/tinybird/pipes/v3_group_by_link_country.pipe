@@ -24,4 +24,4 @@ SQL >
             clicks DESC
 
 TOKEN "dub_tinybird_token" READ
-
+TYPE endpoint

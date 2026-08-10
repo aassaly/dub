@@ -18,4 +18,4 @@ SQL >
         LIMIT 1
 
 TOKEN "dub_tinybird_token" READ
-
+TYPE endpoint

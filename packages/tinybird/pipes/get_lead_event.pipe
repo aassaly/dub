@@ -22,4 +22,4 @@ SQL >
     ORDER BY timestamp DESC
 
 TOKEN "dub_tinybird_token" READ
-
+TYPE endpoint

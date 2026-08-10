@@ -33,3 +33,4 @@ SQL >
     LIMIT {{ Int32(limit, 100) }}
     OFFSET {{ Int32(offset, 0) }}
 TOKEN "dub_tinybird_token" READ
+TYPE endpoint
