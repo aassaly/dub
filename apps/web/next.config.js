@@ -23,6 +23,10 @@ module.exports = withPlausibleProxy({
   scriptPath: "/_proxy/plausible/script.js",
   apiPath: "/_proxy/plausible/event",
 })({
+  // Produce a provider-independent Node.js release. The deployment copies the
+  // standalone server together with public/ and .next/static, then runs it
+  // behind the OVH Nginx reverse proxy.
+  output: "standalone",
   reactStrictMode: false,
   transpilePackages: [
     "prettier",
