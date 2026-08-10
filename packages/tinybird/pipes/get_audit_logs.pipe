@@ -25,4 +25,5 @@ SQL >
                 {% if defined(programId) %} AND program_id = {{ String(programId) }} {% end %}
             ORDER BY timestamp DESC
 
+TOKEN "dub_tinybird_token" READ
 

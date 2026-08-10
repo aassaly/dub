@@ -588,4 +588,5 @@ SQL >
         {% else %} group_by_link_metadata_clicks
         {% end %}
 
+TOKEN "dub_tinybird_token" READ
 

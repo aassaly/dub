@@ -175,4 +175,5 @@ SQL >
             {% else %} top_programs_sales
             {% end %}
 
+TOKEN "dub_tinybird_token" READ
 

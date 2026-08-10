@@ -633,4 +633,5 @@ SQL >
         {% else %} click_events
         {% end %}
 
+TOKEN "dub_tinybird_token" READ
 

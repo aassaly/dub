@@ -141,4 +141,5 @@ SQL >
     %
         SELECT * FROM {% if resource == 'events' %} usage_events {% else %} usage_links {% end %}
 
+TOKEN "dub_tinybird_token" READ
 

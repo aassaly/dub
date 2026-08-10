@@ -28,4 +28,5 @@ SQL >
             ORDER BY timestamp DESC
             limit 5000
 
+TOKEN "dub_tinybird_token" READ
 

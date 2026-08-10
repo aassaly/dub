@@ -95,3 +95,4 @@ SQL >
         {% elif defined(groupBy) and groupBy == 'method' %} count_by_method
         {% else %} count
         {% end %}
+TOKEN "dub_tinybird_token" READ

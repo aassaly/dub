@@ -9,4 +9,5 @@ SQL >
             {% if defined(customerIds) %} AND customer_id IN {{ Array(customerIds, 'String') }} {% end %}
         ORDER BY timestamp DESC
 
+TOKEN "dub_tinybird_token" READ
 
