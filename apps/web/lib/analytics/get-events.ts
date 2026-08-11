@@ -211,6 +211,17 @@ export const getEvents = async (params: EventsFilters) => {
           // normalize processed values
           region: evt.region_processed ?? "",
           refererUrl: evt.referer_url_processed ?? "",
+          postalCode: evt.postal_code ?? "",
+          timeZone: evt.time_zone ?? "",
+          asName: evt.as_name ?? "",
+          asCidr: evt.as_cidr ?? "",
+          isProxy: evt.is_proxy ?? 0,
+          proxyType: evt.proxy_type ?? "",
+          ipDomain: evt.ip_domain ?? "",
+          usageType: evt.usage_type ?? "",
+          proxyLastSeen: evt.proxy_last_seen ?? 0,
+          proxyProvider: evt.proxy_provider ?? "",
+          fraudScore: evt.fraud_score ?? 0,
         }),
         // transformLink -> add shortLink, qrCode, workspaceId, etc.
         link: transformedLink,

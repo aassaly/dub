@@ -23,6 +23,21 @@ import { AnalyticsFilters } from "./types";
 import { formatUTCDateTimeClickhouse } from "./utils/format-utc-datetime-clickhouse";
 import { getStartEndDates } from "./utils/get-start-end-dates";
 
+const IP_ENRICHMENT_GROUPS = [
+  "asns",
+  "networks",
+  "network_cidrs",
+  "isps",
+  "ip_domains",
+  "usage_types",
+  "proxy_types",
+  "threats",
+  "proxy_providers",
+  "fraud_scores",
+  "time_zones",
+  "postal_codes",
+];
+
 // Fetch data for /api/analytics
 export const getAnalytics = async (params: AnalyticsFilters) => {
   let {
@@ -97,18 +112,20 @@ export const getAnalytics = async (params: AnalyticsFilters) => {
 
   // Create a Tinybird pipe
   const pipe = tb.buildPipe({
-    pipe: ["count", "timeseries"].includes(groupBy!)
-      ? `v4_${groupBy}`
-      : [
-            "top_folders",
-            "top_link_tags",
-            "top_domains",
-            "top_partners",
-            "top_partner_tags",
-            "top_groups",
-          ].includes(groupBy!)
-        ? "v4_group_by_link_metadata"
-        : "v4_group_by",
+    pipe: IP_ENRICHMENT_GROUPS.includes(groupBy!)
+      ? "v1_ip_enrichment"
+      : ["count", "timeseries"].includes(groupBy!)
+        ? `v4_${groupBy}`
+        : [
+              "top_folders",
+              "top_link_tags",
+              "top_domains",
+              "top_partners",
+              "top_partner_tags",
+              "top_groups",
+            ].includes(groupBy!)
+          ? "v4_group_by_link_metadata"
+          : "v4_group_by",
     parameters: analyticsFilterTB,
     data: z.object({
       groupByField: z.string(),

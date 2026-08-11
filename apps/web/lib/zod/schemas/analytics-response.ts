@@ -153,6 +153,32 @@ export const analyticsResponse = {
     ),
   }),
 
+  ...Object.fromEntries(
+    [
+      ["asns", "asn"],
+      ["networks", "asName"],
+      ["network_cidrs", "asCidr"],
+      ["isps", "isp"],
+      ["ip_domains", "ipDomain"],
+      ["usage_types", "usageType"],
+      ["proxy_types", "proxyType"],
+      ["threats", "threat"],
+      ["proxy_providers", "proxyProvider"],
+      ["fraud_scores", "fraudScore"],
+      ["time_zones", "timeZone"],
+      ["postal_codes", "postalCode"],
+    ].map(([plural, singular]) => [
+      plural,
+      z.object({
+        [singular]: z.string(),
+        clicks: z.number().default(0),
+        leads: z.number().default(0),
+        sales: z.number().default(0),
+        saleAmount: centsSchemaWithDefault,
+      }),
+    ]),
+  ),
+
   devices: z.object({
     device: z.string().describe("The name of the device"),
     clicks: z

@@ -20,6 +20,20 @@ SQL >
         toLowCardinality(region) region,
         latitude,
         longitude,
+        postal_code,
+        time_zone,
+        asn,
+        as_name,
+        as_cidr,
+        is_proxy,
+        proxy_type,
+        isp,
+        ip_domain,
+        usage_type,
+        proxy_last_seen,
+        threat,
+        proxy_provider,
+        fraud_score,
         -- additional fields
         device,
         browser,
@@ -52,5 +66,3 @@ SQL >
 
 TYPE materialized
 DATASOURCE dub_click_events_mv
-
-
