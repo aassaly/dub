@@ -137,6 +137,25 @@ SQL >
             AND url LIKE concat('%', 'utm_content=', encodeURLFormComponent({{ String(utm_content) }}), '%')
         {% end %}
         {% if defined(url) %} AND splitByString('?', url)[1] = {{ url }} {% end %}
+        {% if defined(networkSearch) %}
+            AND positionCaseInsensitiveUTF8(
+                concat(
+                    ip, ' ', isp, ' ', asn, ' ', as_name, ' ', proxy_type, ' ',
+                    threat, ' ', city, ' ', region, ' ', country, ' ', continent,
+                    ' ', device, ' ', browser, ' ', os, ' ', trigger
+                ),
+                {{ String(networkSearch) }}
+            ) > 0
+        {% end %}
+        {% if defined(privacyClass) %}
+            {% if String(privacyClass) == 'vpn' %} AND proxy_type = 'VPN'
+            {% elif String(privacyClass) == 'proxy' %} AND proxy_type IN ('PUB', 'WEB')
+            {% elif String(privacyClass) == 'tor' %} AND proxy_type = 'TOR'
+            {% elif String(privacyClass) == 'hosting' %} AND proxy_type = 'DCH'
+            {% elif String(privacyClass) == 'residential' %} AND proxy_type = 'RES'
+            {% elif String(privacyClass) == 'threat' %} AND threat != ''
+            {% end %}
+        {% end %}
         {% if defined(start) %} AND timestamp >= {{ DateTime64(start) }} {% end %}
         {% if defined(end) %} AND timestamp <= {{ DateTime64(end) }} {% end %}
         {% if defined(filters) %}

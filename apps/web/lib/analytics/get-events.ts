@@ -51,6 +51,8 @@ export const getEvents = async (params: EventsFilters) => {
     includeMetadata = true,
     page,
     limit,
+    networkSearch,
+    privacyClass,
   } = params;
 
   const { startDate, endDate } = getStartEndDates({
@@ -160,6 +162,8 @@ export const getEvents = async (params: EventsFilters) => {
     offset: (page - 1) * limit,
     limit,
     sortBy: params.sortBy,
+    networkSearch,
+    privacyClass,
     start: formatUTCDateTimeClickhouse(startDate),
     end: formatUTCDateTimeClickhouse(endDate),
     filters: allFilters.length > 0 ? JSON.stringify(allFilters) : undefined,
