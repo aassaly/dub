@@ -1,9 +1,6 @@
 DESCRIPTION >
     Passive IP2Location and IP2Proxy click enrichment dimensions
 
-TOKEN "dub_tinybird_token" READ
-TYPE endpoint
-
 NODE endpoint
 SQL >
 
@@ -44,3 +41,6 @@ WHERE
 GROUP BY groupByField
 ORDER BY clicks DESC
 LIMIT 100
+
+TOKEN "dub_tinybird_token" READ
+TYPE endpoint
