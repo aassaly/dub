@@ -22,7 +22,6 @@ import { publishLinkClickEvent } from "@/lib/upstash/redis-streams/link-click-ev
 import { MARKETPLACE_RESERVED_SLUGS } from "@/ui/program-marketplace/utils/urls";
 import {
   capitalize,
-  EU_COUNTRY_CODES,
   getDomainWithoutWWW,
   getSearchParams,
   LOCALHOST_GEO_DATA,
@@ -375,16 +374,11 @@ async function getRequestContext(
     ? req.headers.get("x-vercel-ip-country-region")
     : LOCALHOST_GEO_DATA.region;
 
-  const isEuCountry = geo.country && EU_COUNTRY_CODES.includes(geo.country);
-
   return {
     identity_hash,
     click_id,
     url,
-    ip:
-      typeof ip === "string" && ip.trim().length > 0 && !isEuCountry
-        ? ip
-        : undefined,
+    ip: typeof ip === "string" && ip.trim().length > 0 ? ip : undefined,
     continent,
     country: geo.country,
     region,

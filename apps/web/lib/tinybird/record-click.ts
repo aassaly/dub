@@ -5,7 +5,6 @@ import {
   fetchWithRetry,
   getDomainWithoutWWW,
 } from "@dub/utils";
-import { EU_COUNTRY_CODES } from "@dub/utils/src/constants/countries";
 import { geolocation, ipAddress, waitUntil } from "@vercel/functions";
 import { userAgent } from "next/server";
 import { recordClickCache } from "../api/links/record-click-cache";
@@ -140,8 +139,6 @@ export async function recordClick({
       ? geolocation(req)
       : LOCALHOST_GEO_DATA;
 
-  const isEuCountry = geo.country && EU_COUNTRY_CODES.includes(geo.country);
-
   const referer = referrer || req.headers.get("referer");
 
   const clickData = {
@@ -153,9 +150,7 @@ export async function recordClick({
     domain,
     key,
     url: url || "",
-    ip:
-      // only record IP if it's a valid IP and not from a EU country
-      typeof ip === "string" && ip.trim().length > 0 && !isEuCountry ? ip : "",
+    ip: typeof ip === "string" && ip.trim().length > 0 ? ip : "",
     continent: continent || "",
     country: geo.country || "Unknown",
     region: region || "Unknown",

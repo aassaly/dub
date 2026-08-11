@@ -595,7 +595,7 @@ export default function EventsTable({
                       {getValue()}
                     </span>
                   ) : (
-                    <Tooltip content="We do not record IP addresses for EU users.">
+                    <Tooltip content="The source IP was unavailable when this event was recorded.">
                       <span className="cursor-default truncate underline decoration-dotted">
                         Unknown
                       </span>

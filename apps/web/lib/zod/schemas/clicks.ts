@@ -86,6 +86,7 @@ export const clickEventSchemaTBEndpoint = z.object({
   referer_url_processed: z.string().nullable(),
   ip: z.string().nullable(),
   qr: z.number().nullable(),
+  clicks: z.coerce.number().default(1),
 });
 
 export const clickEventSchema = z.object({
@@ -121,6 +122,7 @@ export const clickEventSchema = z.object({
   refererUrl: z.string(),
   qr: z.coerce.boolean(),
   ip: z.string(),
+  clicks: z.coerce.number().default(1),
 });
 
 export const clickEventResponseSchema = z

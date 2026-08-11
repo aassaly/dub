@@ -558,6 +558,7 @@ export const eventsQuerySchema = analyticsQuerySchema
     privacyClass: z
       .enum(["vpn", "proxy", "tor", "hosting", "residential", "threat"])
       .optional(),
+    aggregate: booleanQuerySchema.default(false),
     order: sortOrder
       .describe("DEPRECATED. Use `sortOrder` instead.")
       .meta({ deprecated: true }),

@@ -74,7 +74,7 @@ WHERE
 
 
 
-NODE click_events
+NODE click_events_filtered
 SQL >
 
 %
@@ -261,7 +261,59 @@ SQL >
                 {% end %}
             {% end %}
         {% end %}
+
+
+NODE click_events
+SQL >
+
+%
+    {% if defined(aggregate) and Boolean(aggregate) == 1 %}
+    SELECT
+        argMax(event, timestamp) AS event,
+        max(timestamp) AS timestamp,
+        argMax(click_id, timestamp) AS click_id,
+        argMax(link_id, timestamp) AS link_id,
+        argMax(url, timestamp) AS url,
+        argMax(country, timestamp) AS country,
+        argMax(city, timestamp) AS city,
+        argMax(region, timestamp) AS region,
+        argMax(region_processed, timestamp) AS region_processed,
+        argMax(continent, timestamp) AS continent,
+        argMax(latitude, timestamp) AS latitude,
+        argMax(longitude, timestamp) AS longitude,
+        argMax(postal_code, timestamp) AS postal_code,
+        argMax(time_zone, timestamp) AS time_zone,
+        argMax(asn, timestamp) AS asn,
+        argMax(as_name, timestamp) AS as_name,
+        argMax(as_cidr, timestamp) AS as_cidr,
+        argMax(is_proxy, timestamp) AS is_proxy,
+        argMax(proxy_type, timestamp) AS proxy_type,
+        argMax(isp, timestamp) AS isp,
+        argMax(ip_domain, timestamp) AS ip_domain,
+        argMax(usage_type, timestamp) AS usage_type,
+        argMax(proxy_last_seen, timestamp) AS proxy_last_seen,
+        argMax(threat, timestamp) AS threat,
+        argMax(proxy_provider, timestamp) AS proxy_provider,
+        argMax(fraud_score, timestamp) AS fraud_score,
+        argMax(device, timestamp) AS device,
+        argMax(browser, timestamp) AS browser,
+        argMax(os, timestamp) AS os,
+        argMax(ua, timestamp) AS ua,
+        argMax(trigger, timestamp) AS trigger,
+        argMax(referer, timestamp) AS referer,
+        argMax(referer_url, timestamp) AS referer_url,
+        argMax(referer_url_processed, timestamp) AS referer_url_processed,
+        ip,
+        argMax(qr, timestamp) AS qr,
+        count() AS clicks
+    FROM click_events_filtered
+    GROUP BY ip
     ORDER BY timestamp {% if order == 'asc' %} ASC {% else %} DESC {% end %}
+    {% else %}
+    SELECT *, toUInt64(1) AS clicks
+    FROM click_events_filtered
+    ORDER BY timestamp {% if order == 'asc' %} ASC {% else %} DESC {% end %}
+    {% end %}
     LIMIT {{ Int32(limit, 100) }}
     {% if defined(offset) %} OFFSET {{ Int32(offset, 0) }} {% end %}
 

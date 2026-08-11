@@ -53,6 +53,7 @@ export const getEvents = async (params: EventsFilters) => {
     limit,
     networkSearch,
     privacyClass,
+    aggregate,
   } = params;
 
   const { startDate, endDate } = getStartEndDates({
@@ -164,6 +165,7 @@ export const getEvents = async (params: EventsFilters) => {
     sortBy: params.sortBy,
     networkSearch,
     privacyClass,
+    aggregate,
     start: formatUTCDateTimeClickhouse(startDate),
     end: formatUTCDateTimeClickhouse(endDate),
     filters: allFilters.length > 0 ? JSON.stringify(allFilters) : undefined,
