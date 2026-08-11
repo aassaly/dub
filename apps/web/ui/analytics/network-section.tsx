@@ -20,6 +20,7 @@ export function NetworkSection() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [privacyClass, setPrivacyClass] = useState("all");
+  const [aggregate, setAggregate] = useState(false);
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const deferredSearch = useDeferredValue(search.trim());
 
@@ -31,10 +32,19 @@ export function NetworkSection() {
         limit: String(PAGE_SIZE),
         sortBy: "timestamp",
         sortOrder,
+        aggregate: String(aggregate),
         ...(deferredSearch ? { networkSearch: deferredSearch } : {}),
         ...(privacyClass !== "all" ? { privacyClass } : {}),
       })}`,
-    [deferredSearch, eventsApiPath, page, privacyClass, queryString, sortOrder],
+    [
+      aggregate,
+      deferredSearch,
+      eventsApiPath,
+      page,
+      privacyClass,
+      queryString,
+      sortOrder,
+    ],
   );
   const { data, isLoading, error } = useSWR<ClickEvent[]>(
     eventsApiPath && !dashboardProps ? requestUrl : null,
@@ -51,11 +61,22 @@ export function NetworkSection() {
         <div>
           <h2 className="font-semibold text-neutral-900">Click intelligence</h2>
           <p className="text-xs text-neutral-500">
-            One immutable classification snapshot per click. EU IP redaction is
-            preserved.
+            One immutable classification snapshot per click, with optional IP
+            aggregation using the latest snapshot.
           </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
+          <label className="flex h-9 items-center gap-2 rounded-md border border-neutral-200 px-3 text-sm">
+            <input
+              type="checkbox"
+              checked={aggregate}
+              onChange={(event) => {
+                setAggregate(event.target.checked);
+                setPage(1);
+              }}
+            />
+            Aggregate by IP
+          </label>
           <label className="relative">
             <Search className="absolute left-2.5 top-2.5 size-4 text-neutral-400" />
             <input
@@ -116,7 +137,10 @@ export function NetworkSection() {
           </thead>
           <tbody className="divide-y divide-neutral-100">
             {data?.map((event) => (
-              <tr key={event.click.id} className="hover:bg-neutral-50">
+              <tr
+                key={`${event.click.id}-${event.click.ip}`}
+                className="hover:bg-neutral-50"
+              >
                 <td className="whitespace-nowrap px-4 py-3">
                   <TimestampTooltip
                     timestamp={new Date(event.timestamp)}
@@ -138,7 +162,7 @@ export function NetworkSection() {
                 <td className="px-4 py-3">
                   {event.click.proxyType ? value(event.click.fraudScore) : "-"}
                 </td>
-                <td className="px-4 py-3 tabular-nums">1</td>
+                <td className="px-4 py-3 tabular-nums">{event.click.clicks}</td>
               </tr>
             ))}
           </tbody>
