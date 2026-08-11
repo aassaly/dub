@@ -523,6 +523,7 @@ export const eventsFilterTB = analyticsFilterTB
       privacyClass: z
         .enum(["vpn", "proxy", "tor", "hosting", "residential", "threat"])
         .optional(),
+      aggregate: z.boolean().default(false),
     }),
   );
 
