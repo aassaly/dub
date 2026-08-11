@@ -14,16 +14,6 @@ const PAGE_SIZE = 50;
 const value = (input: string | number | null | undefined) =>
   input === "" || input === null || input === undefined ? "-" : String(input);
 
-const detected = (proxyType: string, kind: "proxy" | "vpn" | "tor") => {
-  const type = proxyType.toUpperCase();
-  if (kind === "vpn") return type === "VPN";
-  if (kind === "tor") return type === "TOR";
-  return ["PUB", "WEB", "RES"].includes(type);
-};
-
-const classification = (proxyType: string, kind: "proxy" | "vpn" | "tor") =>
-  detected(proxyType, kind) ? "Yes" : proxyType ? "No" : "Unknown";
-
 export function NetworkSection() {
   const { eventsApiPath, queryString, dashboardProps } =
     useContext(AnalyticsContext);
@@ -88,17 +78,13 @@ export function NetworkSection() {
             className="h-9 rounded-md border border-neutral-200 bg-white px-3 text-sm"
           >
             <option value="all">All traffic</option>
-            <option value="vpn">VPN</option>
-            <option value="proxy">Proxy</option>
-            <option value="tor">Tor</option>
-            <option value="hosting">Hosting</option>
-            <option value="residential">Residential proxy</option>
+            <option value="proxy">Proxy detected</option>
             <option value="threat">Threat detected</option>
           </select>
         </div>
       </div>
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[1600px] text-left text-sm">
+        <table className="w-full min-w-[1000px] text-left text-sm">
           <thead className="border-b border-neutral-200 bg-neutral-50 text-xs font-medium uppercase tracking-wide text-neutral-500">
             <tr>
               <th className="px-4 py-3">
@@ -114,21 +100,13 @@ export function NetworkSection() {
               </th>
               {[
                 "IP Address",
-                "ISP",
-                "ASN",
-                "VPN",
-                "Proxy",
-                "Tor",
                 "City",
                 "Region",
                 "Country",
-                "Continent",
+                "Proxy",
                 "Threats",
                 "Risk Score",
-                "Device",
-                "Browser",
-                "OS",
-                "Trigger",
+                "Clicks",
               ].map((heading) => (
                 <th key={heading} className="px-4 py-3">
                   {heading}
@@ -150,33 +128,17 @@ export function NetworkSection() {
                   </TimestampTooltip>
                 </td>
                 <td className="px-4 py-3 font-mono">{value(event.click.ip)}</td>
-                <td className="px-4 py-3">
-                  {value(event.click.isp || event.click.asName)}
-                </td>
-                <td className="px-4 py-3">{value(event.click.asn)}</td>
-                <td className="px-4 py-3">
-                  {classification(event.click.proxyType, "vpn")}
-                </td>
-                <td className="px-4 py-3">
-                  {classification(event.click.proxyType, "proxy")}
-                </td>
-                <td className="px-4 py-3">
-                  {classification(event.click.proxyType, "tor")}
-                </td>
                 <td className="px-4 py-3">{value(event.click.city)}</td>
                 <td className="px-4 py-3">{value(event.click.region)}</td>
                 <td className="px-4 py-3">{value(event.click.country)}</td>
-                <td className="px-4 py-3">{value(event.click.continent)}</td>
+                <td className="px-4 py-3">
+                  {event.click.proxyType || "Not detected"}
+                </td>
                 <td className="px-4 py-3">{value(event.click.threat)}</td>
                 <td className="px-4 py-3">
                   {event.click.proxyType ? value(event.click.fraudScore) : "-"}
                 </td>
-                <td className="px-4 py-3">{value(event.click.device)}</td>
-                <td className="px-4 py-3">{value(event.click.browser)}</td>
-                <td className="px-4 py-3">{value(event.click.os)}</td>
-                <td className="px-4 py-3">
-                  {value(event.click.trigger || "link")}
-                </td>
+                <td className="px-4 py-3 tabular-nums">1</td>
               </tr>
             ))}
           </tbody>
