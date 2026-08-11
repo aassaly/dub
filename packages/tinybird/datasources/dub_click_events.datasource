@@ -51,6 +51,29 @@ SCHEMA >
     `domain` Nullable(String) `json:$.domain`,
     `key` Nullable(String) `json:$.key`
 
+FORWARD_QUERY >
+    SELECT
+        timestamp, click_id, link_id, alias_link_id, url, country, city, region,
+        latitude, longitude,
+        defaultValueOfTypeName('String') AS postal_code,
+        defaultValueOfTypeName('LowCardinality(String)') AS time_zone,
+        defaultValueOfTypeName('LowCardinality(String)') AS asn,
+        defaultValueOfTypeName('LowCardinality(String)') AS as_name,
+        defaultValueOfTypeName('LowCardinality(String)') AS as_cidr,
+        defaultValueOfTypeName('UInt8') AS is_proxy,
+        defaultValueOfTypeName('LowCardinality(String)') AS proxy_type,
+        defaultValueOfTypeName('LowCardinality(String)') AS isp,
+        defaultValueOfTypeName('LowCardinality(String)') AS ip_domain,
+        defaultValueOfTypeName('LowCardinality(String)') AS usage_type,
+        defaultValueOfTypeName('UInt16') AS proxy_last_seen,
+        defaultValueOfTypeName('LowCardinality(String)') AS threat,
+        defaultValueOfTypeName('LowCardinality(String)') AS proxy_provider,
+        defaultValueOfTypeName('UInt8') AS fraud_score,
+        device, device_model, device_vendor, browser, browser_version, os,
+        os_version, engine, engine_version, cpu_architecture, ua, bot, referer,
+        referer_url, user_id, identity_hash, ip, qr, continent, vercel_region,
+        trigger, workspace_id, domain, key
+
 ENGINE "MergeTree"
 ENGINE_PARTITION_KEY "toYYYYMM(timestamp)"
 ENGINE_SORTING_KEY "timestamp, link_id, click_id"
