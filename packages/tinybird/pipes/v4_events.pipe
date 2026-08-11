@@ -263,14 +263,13 @@ SQL >
         {% end %}
 
 
-NODE click_events
+NODE click_events_aggregated
 SQL >
 
 %
-    {% if defined(aggregate) and Boolean(aggregate) == 1 %}
     SELECT
         argMax(event, timestamp) AS event,
-        max(timestamp) AS timestamp,
+        max(timestamp) AS latest_timestamp,
         argMax(click_id, timestamp) AS click_id,
         argMax(link_id, timestamp) AS link_id,
         argMax(url, timestamp) AS url,
@@ -308,7 +307,16 @@ SQL >
         count() AS clicks
     FROM click_events_filtered
     GROUP BY ip
-    ORDER BY timestamp {% if order == 'asc' %} ASC {% else %} DESC {% end %}
+
+
+NODE click_events
+SQL >
+
+%
+    {% if defined(aggregate) and Boolean(aggregate) == 1 %}
+    SELECT * EXCEPT (latest_timestamp), latest_timestamp AS timestamp
+    FROM click_events_aggregated
+    ORDER BY latest_timestamp {% if order == 'asc' %} ASC {% else %} DESC {% end %}
     {% else %}
     SELECT *, toUInt64(1) AS clicks
     FROM click_events_filtered
