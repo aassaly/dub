@@ -519,6 +519,10 @@ export const eventsFilterTB = analyticsFilterTB
       limit: z.coerce.number().default(DEFAULT_PAGINATION_LIMIT),
       order: z.enum(["asc", "desc"]).default("desc"),
       sortBy: z.enum(["timestamp"]).default("timestamp"),
+      networkSearch: z.string().trim().max(200).optional(),
+      privacyClass: z
+        .enum(["vpn", "proxy", "tor", "hosting", "residential", "threat"])
+        .optional(),
     }),
   );
 
@@ -550,6 +554,10 @@ export const eventsQuerySchema = analyticsQuerySchema
       .optional()
       .default("timestamp")
       .describe("The field to sort the events by. The default is `timestamp`."),
+    networkSearch: z.string().trim().max(200).optional(),
+    privacyClass: z
+      .enum(["vpn", "proxy", "tor", "hosting", "residential", "threat"])
+      .optional(),
     order: sortOrder
       .describe("DEPRECATED. Use `sortOrder` instead.")
       .meta({ deprecated: true }),
