@@ -105,10 +105,15 @@ export async function recordClick({
     trigger = "qr";
   }
 
-  const ip = process.env.VERCEL === "1" ? ipAddress(req) : LOCALHOST_IP;
+  const ip =
+    process.env.VERCEL === "1"
+      ? ipAddress(req)
+      : req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        req.headers.get("x-real-ip") ||
+        LOCALHOST_IP;
   const localIpData =
     process.env.DUB_SELF_HOSTED === "1" && typeof ip === "string"
-      ? enrichIpAddress(ip)
+      ? await enrichIpAddress(ip)
       : null;
 
   // get continent, region & geolocation data
