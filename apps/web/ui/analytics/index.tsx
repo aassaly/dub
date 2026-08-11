@@ -16,6 +16,7 @@ import AnalyticsProvider, {
 import { ChartSection } from "./chart-section";
 import { DeviceSection } from "./device-section";
 import { LocationSection } from "./location-section";
+import { NetworkSection } from "./network-section";
 import { ReferrersUTMs } from "./referrers-utms";
 import { AnalyticsToggle } from "./toggle";
 import { TopLinks } from "./top-links";
@@ -68,6 +69,7 @@ function StatsGrid() {
       <ReferrersUTMs />
       <LocationSection />
       <DeviceSection />
+      {selectedTab === "clicks" && <NetworkSection />}
     </div>
   );
 }

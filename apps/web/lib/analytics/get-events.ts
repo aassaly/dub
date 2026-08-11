@@ -198,6 +198,8 @@ export const getEvents = async (params: EventsFilters) => {
         transformedLink.testVariants = null;
       }
 
+      const ipEnrichment = evt.event === "click" ? evt : null;
+
       const eventData = {
         ...evt,
         // use link domain & key from mysql instead of tinybird
@@ -211,6 +213,17 @@ export const getEvents = async (params: EventsFilters) => {
           // normalize processed values
           region: evt.region_processed ?? "",
           refererUrl: evt.referer_url_processed ?? "",
+          postalCode: ipEnrichment?.postal_code ?? "",
+          timeZone: ipEnrichment?.time_zone ?? "",
+          asName: ipEnrichment?.as_name ?? "",
+          asCidr: ipEnrichment?.as_cidr ?? "",
+          isProxy: ipEnrichment?.is_proxy ?? 0,
+          proxyType: ipEnrichment?.proxy_type ?? "",
+          ipDomain: ipEnrichment?.ip_domain ?? "",
+          usageType: ipEnrichment?.usage_type ?? "",
+          proxyLastSeen: ipEnrichment?.proxy_last_seen ?? 0,
+          proxyProvider: ipEnrichment?.proxy_provider ?? "",
+          fraudScore: ipEnrichment?.fraud_score ?? 0,
         }),
         // transformLink -> add shortLink, qrCode, workspaceId, etc.
         link: transformedLink,

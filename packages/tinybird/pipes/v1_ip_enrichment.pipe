@@ -1,0 +1,46 @@
+DESCRIPTION >
+    Passive IP2Location and IP2Proxy click enrichment dimensions
+
+TOKEN "dub_tinybird_token" READ
+TYPE endpoint
+
+NODE endpoint
+SQL >
+
+%
+SELECT
+    multiIf(
+        {{ String(groupBy) }} = 'asns', asn,
+        {{ String(groupBy) }} = 'networks', as_name,
+        {{ String(groupBy) }} = 'network_cidrs', as_cidr,
+        {{ String(groupBy) }} = 'isps', isp,
+        {{ String(groupBy) }} = 'ip_domains', ip_domain,
+        {{ String(groupBy) }} = 'usage_types', usage_type,
+        {{ String(groupBy) }} = 'proxy_types', if(is_proxy = 0, 'Not detected', proxy_type),
+        {{ String(groupBy) }} = 'threats', threat,
+        {{ String(groupBy) }} = 'proxy_providers', proxy_provider,
+        {{ String(groupBy) }} = 'fraud_scores', toString(fraud_score),
+        {{ String(groupBy) }} = 'time_zones', time_zone,
+        {{ String(groupBy) }} = 'postal_codes', postal_code,
+        ''
+    ) AS groupByField,
+    COUNT(*) AS clicks,
+    0 AS leads,
+    0 AS sales,
+    0 AS saleAmount
+FROM dub_click_events_mv
+WHERE
+    workspace_id = {{ String(workspaceId, required=True) }}
+    AND groupByField != ''
+    {% if defined(linkId) %}
+        {% if defined(linkIdOperator) and String(linkIdOperator) == 'NOT IN' %}
+            AND link_id NOT IN {{ Array(linkId, 'String') }}
+        {% else %}
+            AND link_id IN {{ Array(linkId, 'String') }}
+        {% end %}
+    {% end %}
+    {% if defined(start) %} AND timestamp >= {{ DateTime64(start) }} {% end %}
+    {% if defined(end) %} AND timestamp <= {{ DateTime64(end) }} {% end %}
+GROUP BY groupByField
+ORDER BY clicks DESC
+LIMIT 100

@@ -602,6 +602,93 @@ export default function EventsTable({
                     </Tooltip>
                   ),
               },
+              {
+                id: "coordinates",
+                header: "Coordinates",
+                accessorFn: (row) =>
+                  row.click?.latitude && row.click?.longitude
+                    ? `${row.click.latitude}, ${row.click.longitude}`
+                    : "",
+                cell: ({ getValue }) => (
+                  <span className="truncate" title={getValue() as string}>
+                    {(getValue() as string) || "-"}
+                  </span>
+                ),
+              },
+              {
+                id: "postalCode",
+                header: "Postal Code",
+                accessorKey: "click.postalCode",
+              },
+              {
+                id: "timeZone",
+                header: "Time Zone",
+                accessorKey: "click.timeZone",
+              },
+              {
+                id: "asn",
+                header: "ASN",
+                accessorKey: "click.asn",
+              },
+              {
+                id: "asName",
+                header: "Network",
+                accessorKey: "click.asName",
+                minSize: 220,
+              },
+              {
+                id: "asCidr",
+                header: "Network CIDR",
+                accessorKey: "click.asCidr",
+              },
+              {
+                id: "isp",
+                header: "ISP",
+                accessorKey: "click.isp",
+                minSize: 220,
+              },
+              {
+                id: "ipDomain",
+                header: "IP Domain",
+                accessorKey: "click.ipDomain",
+              },
+              {
+                id: "usageType",
+                header: "Usage Type",
+                accessorKey: "click.usageType",
+              },
+              {
+                id: "proxyType",
+                header: "Proxy Type",
+                accessorKey: "click.proxyType",
+              },
+              {
+                id: "isProxy",
+                header: "Proxy Match",
+                accessorKey: "click.isProxy",
+                cell: ({ getValue }) =>
+                  Number(getValue()) === 0 ? "Not detected" : "Detected",
+              },
+              {
+                id: "proxyLastSeen",
+                header: "Proxy Last Seen (days)",
+                accessorKey: "click.proxyLastSeen",
+              },
+              {
+                id: "threat",
+                header: "Threat",
+                accessorKey: "click.threat",
+              },
+              {
+                id: "proxyProvider",
+                header: "Proxy Provider",
+                accessorKey: "click.proxyProvider",
+              },
+              {
+                id: "fraudScore",
+                header: "Fraud Score",
+                accessorKey: "click.fraudScore",
+              },
               // Sale invoice ID
               {
                 id: "invoiceId",

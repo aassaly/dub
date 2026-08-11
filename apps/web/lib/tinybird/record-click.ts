@@ -12,6 +12,7 @@ import { recordClickCache } from "../api/links/record-click-cache";
 import { detectBot } from "../middleware/utils/detect-bot";
 import { detectQr } from "../middleware/utils/detect-qr";
 import { getIdentityHash } from "../middleware/utils/get-identity-hash";
+import { enrichIpAddress } from "../middleware/utils/ip2location";
 import { redis } from "../upstash";
 import { publishLinkClickEvent } from "../upstash/redis-streams/link-click-events";
 import { publishWorkspaceClickEvent } from "../upstash/redis-streams/workspace-click-events";
@@ -104,21 +105,41 @@ export async function recordClick({
     trigger = "qr";
   }
 
+  const ip =
+    process.env.VERCEL === "1"
+      ? ipAddress(req)
+      : req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+        req.headers.get("x-real-ip") ||
+        LOCALHOST_IP;
+  const localIpData =
+    process.env.DUB_SELF_HOSTED === "1" && typeof ip === "string"
+      ? await enrichIpAddress(ip)
+      : null;
+
   // get continent, region & geolocation data
   // interesting, geolocation().region is Vercel's edge region – NOT the actual region
   // so we use the x-vercel-ip-country-region to get the actual region
-  const { continent, region } =
-    process.env.VERCEL === "1"
+  const { continent, region } = localIpData
+    ? localIpData
+    : process.env.VERCEL === "1"
       ? {
           continent: req.headers.get("x-vercel-ip-continent"),
           region: req.headers.get("x-vercel-ip-country-region"),
         }
       : LOCALHOST_GEO_DATA;
 
-  const geo =
-    process.env.VERCEL === "1" ? geolocation(req) : LOCALHOST_GEO_DATA;
+  const geo = localIpData
+    ? {
+        country: localIpData.country,
+        city: localIpData.city,
+        latitude: localIpData.latitude,
+        longitude: localIpData.longitude,
+        region: "",
+      }
+    : process.env.VERCEL === "1"
+      ? geolocation(req)
+      : LOCALHOST_GEO_DATA;
 
-  const ip = process.env.VERCEL === "1" ? ipAddress(req) : LOCALHOST_IP;
   const isEuCountry = geo.country && EU_COUNTRY_CODES.includes(geo.country);
 
   const referer = referrer || req.headers.get("referer");
@@ -141,6 +162,20 @@ export async function recordClick({
     city: geo.city || "Unknown",
     latitude: geo.latitude || "Unknown",
     longitude: geo.longitude || "Unknown",
+    postal_code: localIpData?.postal_code || "",
+    time_zone: localIpData?.time_zone || "",
+    asn: localIpData?.asn || "",
+    as_name: localIpData?.as_name || "",
+    as_cidr: localIpData?.as_cidr || "",
+    is_proxy: localIpData?.is_proxy || 0,
+    proxy_type: localIpData?.proxy_type || "",
+    isp: localIpData?.isp || "",
+    ip_domain: localIpData?.ip_domain || "",
+    usage_type: localIpData?.usage_type || "",
+    proxy_last_seen: localIpData?.proxy_last_seen || 0,
+    threat: localIpData?.threat || "",
+    proxy_provider: localIpData?.proxy_provider || "",
+    fraud_score: localIpData?.fraud_score || 0,
     vercel_region: geo.region || "",
     device: capitalize(ua.device.type) || "Desktop",
     device_vendor: ua.device.vendor || "Unknown",
